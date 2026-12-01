@@ -12,7 +12,8 @@
     "qa:fixture:update": "pnpm --filter @apc/desktop qa:fixture:update",
     "qa:electron": "pnpm --filter @apc/desktop qa:electron",
     "graph-web": "node scripts/graph-web.mjs",
-    "status-web": "node scripts/status-web.mjs"
+    "status-web": "node scripts/status-web.mjs",
+    "orca:planner": "pnpm --filter @apc/orca-planner build && pnpm --filter @apc/orca-planner start"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",

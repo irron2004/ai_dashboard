@@ -65,6 +65,6 @@ export default defineConfig({
     globals: true,
     environment: 'node',
     environmentMatchGlobs: [['packages/graph-view/**/*.test.tsx', 'jsdom']],
-    include: ['packages/**/*.test.{ts,tsx}', 'scripts/**/*.test.ts'],
+    include: ['packages/**/*.test.{ts,tsx}', 'scripts/**/*.test.ts', 'apps/orca-planner/**/*.test.ts'],
   },
 })

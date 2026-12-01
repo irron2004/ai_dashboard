@@ -28,6 +28,6 @@
       "@apc/status-web": ["./packages/status-web/src/index.ts"]
     }
   },
-  "include": ["packages/*/src/**/*.ts", "packages/*/src/**/*.tsx"],
+  "include": ["packages/*/src/**/*.ts", "packages/*/src/**/*.tsx", "apps/orca-planner/src/**/*"],
   "exclude": ["**/node_modules/**"]
 }
