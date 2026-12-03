@@ -9,6 +9,10 @@
 
 ---
 
+## Orca 프로젝트 관리
+
+Orca에 연결된 프로젝트의 할 일과 일정을 한 화면에서 관리합니다. 저장소 루트에서 `pnpm orca:planner`로 실행합니다. [실행 방법과 저장 위치](apps/orca-planner/README.md)
+
 ## 주요 기능
 
 | 기능 | 설명 |

@@ -1,7 +1,7 @@
 project: ai_dashboard
 status: active
 focus: 공용 MCP 릴리스 후 sanitized 실제 corpus로 embedding·reranker 채택 gate를 판정
-updated: "2026-08-18"
+updated: "2026-12-03"
 tasks:
   - id: next-yml-dashboard-single-source
     title: 대시보드 Task 읽기·수동 편집·대화 추출을 next.yml 제안·승인 단일소스로 전환한다
@@ -87,3 +87,19 @@ tasks:
     status: todo
     source: agent:codex
     note: 현재 소비는 모두 같은 Git 저장소의 workspace dependency라 외부 stable 계약이 아니다
+  - id: orca-project-planner
+    title: Orca에 연결된 프로젝트의 할 일과 일정을 통합 관리한다
+    priority: P1
+    status: done
+    source: agent:codex
+    note: 프로젝트 목록·칸반·주간 및 월간 일정표, next.yml 변경 검토, 로컬 작업과 예정 기간 저장을 구현함
+  - id: orca-planner-visible-projects
+    title: Orca 화면에서 선택한 프로젝트만 같은 순서로 관리표에 표시한다
+    priority: P1
+    status: done
+    source: agent:codex
+  - id: orca-planner-windows-notebook
+    title: Windows 노트북의 Orca 프로젝트로 관리표를 열고 공통 프로젝트의 작업과 일정을 공유한다
+    priority: P1
+    status: done
+    source: agent:codex

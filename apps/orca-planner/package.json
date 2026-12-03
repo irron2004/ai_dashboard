@@ -1,0 +1,24 @@
+{
+  "name": "@apc/orca-planner",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "vite build",
+    "start": "vite-node --config ../../vitest.config.ts src/run.ts"
+  },
+  "dependencies": {
+    "@apc/core": "workspace:*",
+    "@apc/pm": "workspace:*",
+    "@apc/shared": "workspace:*",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.3",
+    "@types/react-dom": "^18.3.0",
+    "esbuild": "0.21.5",
+    "vite": "^5.4.21",
+    "vite-node": "^2.1.9"
+  }
+}

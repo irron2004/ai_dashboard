@@ -2,7 +2,7 @@
 
 # 다음 할 일 — ai_dashboard
 
-상태: `active` · 갱신: `2026-08-18` · 진실: [`next.yml`](next.yml)
+상태: `active` · 갱신: `2026-12-03` · 진실: [`next.yml`](next.yml)
 
 **지금 집중:** 공용 MCP 릴리스 후 sanitized 실제 corpus로 embedding·reranker 채택 gate를 판정
 
