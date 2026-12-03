@@ -98,3 +98,8 @@ tasks:
     priority: P1
     status: done
     source: agent:codex
+  - id: orca-planner-windows-notebook
+    title: Windows 노트북의 Orca 프로젝트로 관리표를 열고 공통 프로젝트의 작업과 일정을 공유한다
+    priority: P1
+    status: done
+    source: agent:codex

@@ -151,7 +151,12 @@ export function scopedInventory(list: () => Promise<Inventory>, configPath: stri
   }
 }
 
-export async function discovery(dataDir: string) {
-  const cli = process.env.ORCA_CLI_COMMAND || (process.platform === 'linux' ? 'orca-ide' : 'orca')
-  return scopedInventory(inventoryReader(cli, await desktopCli()), join(dataDir, 'visible-projects.json'))
+export async function discovery(dataDir: string, useNotebookCatalog = false) {
+  let cli = process.env.ORCA_CLI_COMMAND || (process.platform === 'linux' ? 'orca-ide' : 'orca')
+  if (process.platform === 'win32' && !process.env.ORCA_CLI_COMMAND && process.env.LOCALAPPDATA) {
+    const installed = join(process.env.LOCALAPPDATA, 'Programs', 'orca', 'resources', 'bin', 'orca.exe')
+    if (await access(installed).then(() => true, () => false)) cli = installed
+  }
+  const list = inventoryReader(cli, await desktopCli())
+  return useNotebookCatalog ? list : scopedInventory(list, join(dataDir, 'visible-projects.json'))
 }

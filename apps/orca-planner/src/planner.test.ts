@@ -5,7 +5,8 @@ import { join } from 'node:path'
 import { openDb, type Db } from '@apc/core'
 import { Planner } from './planner'
 import type { ConnectedProject } from './discover'
-import { plannerServer } from './server'
+import { plannerServer, sharedServer } from './server'
+import { notebookPlanner } from './notebook'
 
 let dir: string, db: Db, planner: Planner, projects: ConnectedProject[]
 beforeEach(() => {
@@ -29,6 +30,39 @@ function apply(fields: object) {
 }
 const newTask = { action: 'save', title: '테스트 작업', status: 'doing', due: '2026-12-10', priority: 'high' }
 const file = 'project: sample\nstatus: active\nupdated: "2026-12-01"\ntasks: []\n'
+
+it('uses notebook membership and routes shared and notebook-only edits to their own stores', async () => {
+  const peer = sharedServer(planner, async () => ({ projects, warnings: [] }), 'a'.repeat(64))
+  await new Promise<void>((ok) => peer.listen(0, '127.0.0.1', ok))
+  const address = peer.address()
+  if (!address || typeof address === 'string') throw Error('port')
+  const server = 'http://127.0.0.1:' + address.port
+  const notebookDb = openDb(':memory:')
+  const notebookLocal = new Planner(notebookDb)
+  const notebookProjects = [{ ...projects[1], id: 'notebook-only' }, { ...projects[0], name: 'Notebook name' }]
+  const notebook = notebookPlanner(notebookLocal, notebookDb, { server, token: 'a'.repeat(64), projectIds: [] })
+  try {
+    expect((await fetch(server + '/board', { method: 'POST' })).status).toBe(401)
+    const first = await notebook.board(notebookProjects)
+    expect(first.projects.map((p) => p.id)).toEqual(notebookProjects.map((p) => p.id))
+    for (const p of first.projects)
+      await notebook.apply(notebookProjects, { ...newTask, projectId: p.id, revision: p.revision })
+    expect(view().tasks.map((t) => t.projectId)).toEqual([projects[0].id])
+    expect(notebookLocal.board(notebookProjects).tasks.map((t) => t.projectId)).toEqual(['notebook-only'])
+    const updated = await notebook.board(notebookProjects)
+    expect(updated.projects[1].name).toBe('Notebook name')
+    expect(updated.tasks).toHaveLength(2)
+    await expect(notebook.apply(notebookProjects, { ...newTask, projectId: projects[1].id, revision: '' })).rejects.toThrow(/노트북 Orca/)
+    await new Promise<void>((done) => peer.close(() => done()))
+    const offline = await notebook.board(notebookProjects)
+    expect(offline.projects[1].warning).toBeTruthy()
+    expect(offline.tasks.map((t) => t.projectId)).toEqual(['notebook-only'])
+    await expect(notebook.apply(notebookProjects, { ...newTask, projectId: projects[0].id, revision: updated.projects[1].revision })).rejects.toThrow()
+  } finally {
+    if (peer.listening) await new Promise<void>((done) => peer.close(() => done()))
+    notebookDb.close()
+  }
+})
 
 it('keeps folder tasks, independent work dates and stable project IDs across restarts', () => {
   apply(newTask)
