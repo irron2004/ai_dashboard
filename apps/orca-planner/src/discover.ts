@@ -1,7 +1,7 @@
 import { execFile } from 'node:child_process'
-import { access } from 'node:fs/promises'
+import { access, readFile } from 'node:fs/promises'
 import { release } from 'node:os'
-import { win32 } from 'node:path'
+import { join, win32 } from 'node:path'
 import { promisify } from 'node:util'
 import { z } from 'zod'
 
@@ -130,7 +130,28 @@ export function inventoryReader(localCli: string, windowsCli?: string, query: Re
     }))
 }
 
-export async function discovery() {
+export function scopedInventory(list: () => Promise<Inventory>, configPath: string) {
+  return async (): Promise<Inventory> => {
+    const [inventory, config] = await Promise.all([
+      list(),
+      readFile(configPath, 'utf8').catch((err: NodeJS.ErrnoException) => {
+        if (err.code === 'ENOENT') return null
+        throw err
+      }),
+    ])
+    if (config === null) return inventory
+    const ids = z.array(z.string().min(1)).parse(JSON.parse(config))
+    const byId = new Map(inventory.projects.map((p) => [p.id, p]))
+    const projects: ConnectedProject[] = []
+    for (const id of new Set(ids)) {
+      const project = byId.get(id)
+      if (project) projects.push(project)
+    }
+    return { projects, warnings: inventory.warnings }
+  }
+}
+
+export async function discovery(dataDir: string) {
   const cli = process.env.ORCA_CLI_COMMAND || (process.platform === 'linux' ? 'orca-ide' : 'orca')
-  return inventoryReader(cli, await desktopCli())
+  return scopedInventory(inventoryReader(cli, await desktopCli()), join(dataDir, 'visible-projects.json'))
 }

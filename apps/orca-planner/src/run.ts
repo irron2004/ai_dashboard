@@ -15,7 +15,7 @@ const db = openDb(join(dir, 'planner.sqlite'))
 const port = Number(process.env.ORCA_PLANNER_PORT || 4381)
 const server = plannerServer(
   new Planner(db),
-  await discovery(),
+  await discovery(dir),
   fileURLToPath(new URL('../dist/', import.meta.url)),
 )
 server.listen(port, '127.0.0.1', () => console.log('Orca 프로젝트 관리  http://127.0.0.1:' + port))

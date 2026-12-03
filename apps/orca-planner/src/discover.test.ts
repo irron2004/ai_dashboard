@@ -1,5 +1,8 @@
+import { mkdtemp, rm, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { expect, it } from 'vitest'
-import { inventoryReader } from './discover'
+import { inventoryReader, scopedInventory, type Inventory } from './discover'
 
 it('combines paired projects by durable ID and keeps last-known rows on disconnection', async () => {
   let online = true
@@ -23,4 +26,25 @@ it('combines paired projects by durable ID and keeps last-known rows on disconne
     projects: first.projects,
     warnings: ['server의 프로젝트를 갱신하지 못했습니다.'],
   })
+})
+
+it('scopes projects by stable ID and follows the saved display order on each read', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'planner-scope-'))
+  const path = join(dir, 'visible-projects.json')
+  const inventory: Inventory = {
+    projects: ['one', 'extra', 'two'].map((id) => ({ id, name: 'Same label', kind: 'git', paths: [] })),
+    warnings: [],
+  }
+  const read = scopedInventory(async () => inventory, path)
+  try {
+    expect(await read()).toEqual(inventory)
+    await writeFile(path, JSON.stringify(['two', 'removed', 'one', 'two']))
+    expect((await read()).projects.map((p) => p.id)).toEqual(['two', 'one'])
+    await writeFile(path, '[]')
+    expect((await read()).projects).toEqual([])
+    await writeFile(path, '{}')
+    await expect(read()).rejects.toThrow()
+  } finally {
+    await rm(dir, { recursive: true })
+  }
 })
